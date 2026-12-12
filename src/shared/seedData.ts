@@ -65,6 +65,8 @@ export const CLINIC_IMAGES = {
   implants: '/src/assets/images/medical_consultation_suite_1797078712008.jpg',
   aligners: '/src/assets/images/medical_clinical_examination_1797078713313.jpg',
   operatory: '/src/assets/images/medical_equipment_sterilisation_1797078714525.jpg',
+  demoBefore: '/assets/demo/dental-before-demo.jpg',
+  demoAfter: '/assets/demo/dental-after-demo.jpg',
 } as const;
 
 export const INITIAL_CLINIC_STATS: ClinicStat[] = [
@@ -1131,6 +1133,17 @@ export const INITIAL_GALLERY_ITEMS = [
     consentVerified: false,
     isIllustrative: true,
     displayOrder: 6,
+  },
+  {
+    title: 'Interactive Comparison Viewer – Alignment Reference',
+    category: 'Before & After Comparison',
+    caption:
+      'Temporary illustrative dental comparison demo illustrating interactive before-and-after inspection. Not an actual patient result. Both before and after images can be replaced anytime from the Admin Dashboard.',
+    beforeImageUrl: CLINIC_IMAGES.demoBefore,
+    afterImageUrl: CLINIC_IMAGES.demoAfter,
+    consentVerified: false,
+    isIllustrative: true,
+    displayOrder: 10,
   },
 ];
 

@@ -821,6 +821,34 @@ export async function createGalleryItem(data: {
   return inserted[0];
 }
 
+export async function updateGalleryItemById(
+  id: number,
+  data: {
+    title: string;
+    category: string;
+    caption: string;
+    beforeImageUrl: string;
+    afterImageUrl: string;
+    consentVerified: boolean;
+    isIllustrative: boolean;
+  },
+) {
+  const updated = await db
+    .update(galleryItems)
+    .set({
+      title: data.title.trim(),
+      category: data.category.trim(),
+      caption: data.caption.trim(),
+      beforeImageUrl: data.beforeImageUrl.trim(),
+      afterImageUrl: data.afterImageUrl.trim(),
+      consentVerified: data.consentVerified,
+      isIllustrative: data.isIllustrative,
+    })
+    .where(eq(galleryItems.id, id))
+    .returning();
+  return updated[0] || null;
+}
+
 export async function deleteGalleryItemById(id: number) {
   const deleted = await db.delete(galleryItems).where(eq(galleryItems.id, id)).returning();
   return deleted[0] || null;

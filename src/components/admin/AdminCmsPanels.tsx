@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Plus, Save, Trash2, Upload } from 'lucide-react';
+import { Check, Pencil, Plus, Save, Trash2, Upload, X } from 'lucide-react';
 import { authFetch } from '../../lib/firebase';
 import type {
   DoctorProfile,
@@ -625,13 +625,26 @@ interface GalleryManagerProps {
 
 export function GalleryManager({ gallery, onSaved }: GalleryManagerProps) {
   const [title, setTitle] = useState('');
-  const [category, setCategory] = useState('Consent-Approved Patient Case');
+  const [category, setCategory] = useState('Before & After Comparison');
   const [caption, setCaption] = useState('');
   const [beforeImageUrl, setBeforeImageUrl] = useState('');
   const [afterImageUrl, setAfterImageUrl] = useState('');
   const [consentVerified, setConsentVerified] = useState(false);
+  const [isIllustrative, setIsIllustrative] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  // Inline edit / image replacement state for any existing item (including illustrative demo comparisons)
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editCategory, setEditCategory] = useState('');
+  const [editCaption, setEditCaption] = useState('');
+  const [editBeforeImageUrl, setEditBeforeImageUrl] = useState('');
+  const [editAfterImageUrl, setEditAfterImageUrl] = useState('');
+  const [editConsentVerified, setEditConsentVerified] = useState(false);
+  const [editIsIllustrative, setEditIsIllustrative] = useState(false);
+  const [savingEdit, setSavingEdit] = useState(false);
 
   const handleFileRead = (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -657,9 +670,62 @@ export function GalleryManager({ gallery, onSaved }: GalleryManagerProps) {
     reader.readAsDataURL(file);
   };
 
+  const startEditing = (item: GalleryItem) => {
+    setEditingId(item.id);
+    setEditTitle(item.title);
+    setEditCategory(item.category);
+    setEditCaption(item.caption);
+    setEditBeforeImageUrl(item.beforeImageUrl);
+    setEditAfterImageUrl(item.afterImageUrl);
+    setEditConsentVerified(item.consentVerified);
+    setEditIsIllustrative(item.isIllustrative);
+    setError(null);
+    setSuccessMessage(null);
+  };
+
+  const cancelEditing = () => {
+    setEditingId(null);
+    setError(null);
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent, id: number) => {
+    e.preventDefault();
+    setError(null);
+    setSuccessMessage(null);
+    if (!editTitle.trim() || !editBeforeImageUrl.trim()) {
+      setError('Title and before/primary image are required.');
+      return;
+    }
+    setSavingEdit(true);
+    try {
+      const res = await authFetch(`/api/admin/gallery/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          title: editTitle,
+          category: editCategory,
+          caption: editCaption,
+          beforeImageUrl: editBeforeImageUrl,
+          afterImageUrl: editAfterImageUrl.trim() || editBeforeImageUrl.trim(),
+          consentVerified: editConsentVerified,
+          isIllustrative: editIsIllustrative,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to update gallery item.');
+      setEditingId(null);
+      setSuccessMessage('Gallery images and metadata updated successfully.');
+      await onSaved();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to update gallery item.');
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setSuccessMessage(null);
     if (!title.trim() || !beforeImageUrl.trim()) {
       setError('Title and primary/before image are required.');
       return;
@@ -675,7 +741,7 @@ export function GalleryManager({ gallery, onSaved }: GalleryManagerProps) {
           beforeImageUrl,
           afterImageUrl: afterImageUrl.trim() || beforeImageUrl.trim(),
           consentVerified,
-          isIllustrative: false,
+          isIllustrative,
         }),
       });
       const data = await res.json();
@@ -685,6 +751,8 @@ export function GalleryManager({ gallery, onSaved }: GalleryManagerProps) {
       setBeforeImageUrl('');
       setAfterImageUrl('');
       setConsentVerified(false);
+      setIsIllustrative(false);
+      setSuccessMessage('New gallery entry added.');
       await onSaved();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to save gallery item.');
@@ -694,33 +762,313 @@ export function GalleryManager({ gallery, onSaved }: GalleryManagerProps) {
   };
 
   const handleDelete = async (id: number) => {
+    setError(null);
+    setSuccessMessage(null);
     try {
       const res = await authFetch(`/api/admin/gallery/${id}`, { method: 'DELETE' });
-      if (res.ok) await onSaved();
+      if (res.ok) {
+        if (editingId === id) setEditingId(null);
+        await onSaved();
+      }
     } catch {
       setError('Unable to remove gallery item.');
     }
   };
 
+  const comparisonItems = gallery.filter(
+    (item) => item.beforeImageUrl && item.afterImageUrl && item.beforeImageUrl !== item.afterImageUrl,
+  );
+  const facilityItems = gallery.filter(
+    (item) => !item.afterImageUrl || item.beforeImageUrl === item.afterImageUrl,
+  );
+
+  const renderGalleryCard = (item: GalleryItem) => {
+    const isPair = item.beforeImageUrl !== item.afterImageUrl;
+    const isEditing = editingId === item.id;
+
+    return (
+      <div
+        key={item.id}
+        className={`bg-white rounded-[4px] border overflow-hidden flex flex-col ${
+          isEditing ? 'border-[#398C83] ring-1 ring-[#398C83]/30 sm:col-span-2 lg:col-span-3' : 'border-[#DCE6EB]'
+        }`}
+      >
+        {isEditing ? (
+          <form onSubmit={(e) => void handleSaveEdit(e, item.id)} className="p-5 space-y-4">
+            <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#DCE6EB]">
+              <div>
+                <p className="text-[11px] uppercase tracking-[0.12em] text-[#2A6E67] font-semibold">
+                  Replace Images & Update Case
+                </p>
+                <h4 className="font-display font-semibold text-sm text-[#142D40] mt-0.5">
+                  Editing: {item.title}
+                </h4>
+              </div>
+              <button
+                type="button"
+                onClick={cancelEditing}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs text-[#5B6D78] hover:text-[#142D40] border border-[#DCE6EB] rounded-[3px] cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+                <span>Cancel</span>
+              </button>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-medium text-[#525E65] mb-1">Title *</label>
+                <input
+                  type="text"
+                  value={editTitle}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                  className="w-full px-3 py-2 text-sm rounded-[3px] border border-[#DCE6EB]"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-[#525E65] mb-1">Category</label>
+                <input
+                  type="text"
+                  value={editCategory}
+                  onChange={(e) => setEditCategory(e.target.value)}
+                  className="w-full px-3 py-2 text-sm rounded-[3px] border border-[#DCE6EB]"
+                />
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <label className="block text-xs font-medium text-[#142D40]">
+                  Before / Primary Image *
+                </label>
+                <div className="aspect-[16/10] rounded-[4px] overflow-hidden border border-[#DCE6EB] bg-[#FAFAF8]">
+                  <ClinicImage
+                    src={editBeforeImageUrl}
+                    alt="Before image preview"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={editBeforeImageUrl}
+                    onChange={(e) => setEditBeforeImageUrl(e.target.value)}
+                    placeholder="https://... or upload replacement"
+                    className="flex-1 px-3 py-2 text-xs rounded-[3px] border border-[#DCE6EB]"
+                    required
+                  />
+                  <label className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium bg-[#EAF2F5] text-[#142D40] border border-[#DCE6EB] hover:border-[#398C83] rounded-[3px] cursor-pointer shrink-0">
+                    <Upload className="w-3.5 h-3.5 text-[#2A6E67]" />
+                    <span>Replace</span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      className="hidden"
+                      onChange={(e) => handleFileRead(e, setEditBeforeImageUrl)}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="block text-xs font-medium text-[#142D40]">
+                  After Image (distinct image activates Before/After slider)
+                </label>
+                <div className="aspect-[16/10] rounded-[4px] overflow-hidden border border-[#DCE6EB] bg-[#FAFAF8]">
+                  <ClinicImage
+                    src={editAfterImageUrl || editBeforeImageUrl}
+                    alt="After image preview"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={editAfterImageUrl}
+                    onChange={(e) => setEditAfterImageUrl(e.target.value)}
+                    placeholder="https://... or upload replacement"
+                    className="flex-1 px-3 py-2 text-xs rounded-[3px] border border-[#DCE6EB]"
+                  />
+                  <label className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium bg-[#EAF2F5] text-[#142D40] border border-[#DCE6EB] hover:border-[#398C83] rounded-[3px] cursor-pointer shrink-0">
+                    <Upload className="w-3.5 h-3.5 text-[#2A6E67]" />
+                    <span>Replace</span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      className="hidden"
+                      onChange={(e) => handleFileRead(e, setEditAfterImageUrl)}
+                    />
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#525E65] mb-1">Caption</label>
+              <textarea
+                rows={2}
+                value={editCaption}
+                onChange={(e) => setEditCaption(e.target.value)}
+                className="w-full px-3 py-2 text-sm rounded-[3px] border border-[#DCE6EB]"
+              />
+            </div>
+
+            <div className="flex flex-wrap gap-5 pt-1">
+              <label className="inline-flex items-center gap-2 text-xs text-[#142D40] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={editConsentVerified}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setEditConsentVerified(checked);
+                    if (checked) setEditIsIllustrative(false);
+                  }}
+                />
+                <span>Verified authentic patient case (written consent on file)</span>
+              </label>
+              <label className="inline-flex items-center gap-2 text-xs text-[#5B6D78] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={editIsIllustrative}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setEditIsIllustrative(checked);
+                    if (checked) setEditConsentVerified(false);
+                  }}
+                />
+                <span>Mark clearly as illustrative demo / reference content</span>
+              </label>
+            </div>
+
+            <div className="pt-2 flex items-center gap-3">
+              <button
+                type="submit"
+                disabled={savingEdit}
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#142D40] hover:bg-[#1E4058] disabled:opacity-60 rounded-[3px] cursor-pointer"
+              >
+                <Save className="w-3.5 h-3.5" />
+                <span>{savingEdit ? 'Saving Changes...' : 'Save Replaced Images'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={cancelEditing}
+                className="px-4 py-2 text-xs font-medium text-[#5B6D78] hover:text-[#142D40] cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        ) : (
+          <>
+            {isPair ? (
+              <div className="grid grid-cols-2 gap-0.5 bg-[#DCE6EB] aspect-[16/10]">
+                <div className="relative bg-[#FAFAF8] overflow-hidden">
+                  <ClinicImage
+                    src={item.beforeImageUrl}
+                    alt={`${item.title} — Before`}
+                    className="w-full h-full object-cover"
+                  />
+                  <span className="absolute top-2 left-2 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider bg-[#142D40]/90 text-white rounded-[2px]">
+                    Before
+                  </span>
+                </div>
+                <div className="relative bg-[#FAFAF8] overflow-hidden">
+                  <ClinicImage
+                    src={item.afterImageUrl}
+                    alt={`${item.title} — After`}
+                    className="w-full h-full object-cover"
+                  />
+                  <span className="absolute top-2 right-2 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider bg-[#2A6E67]/95 text-white rounded-[2px]">
+                    After
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <div className="aspect-[16/10] bg-[#FAFAF8]">
+                <ClinicImage
+                  src={item.beforeImageUrl}
+                  alt={item.title}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            )}
+
+            <div className="p-4 flex-1 flex flex-col justify-between">
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-[11px] uppercase tracking-[0.12em] text-[#2A6E67] font-semibold">
+                    {item.category}
+                  </p>
+                  <span
+                    className={`px-2 py-0.5 text-[10px] font-medium rounded-[2px] ${
+                      item.consentVerified && !item.isIllustrative
+                        ? 'bg-[#EAF5F3] text-[#2A6E67]'
+                        : 'bg-[#F3F5F7] text-[#5B6D78]'
+                    }`}
+                  >
+                    {item.consentVerified && !item.isIllustrative
+                      ? 'Consent-Verified'
+                      : 'Illustrative Demo'}
+                  </span>
+                </div>
+                <h4 className="font-display font-medium text-sm text-[#142D40] mt-1.5">
+                  {item.title}
+                </h4>
+                <p className="text-xs text-[#5B6D78] mt-1 line-clamp-2">{item.caption}</p>
+              </div>
+              <div className="mt-4 pt-3 border-t border-[#DCE6EB] flex items-center justify-between gap-2 text-xs">
+                <button
+                  type="button"
+                  onClick={() => startEditing(item)}
+                  className="inline-flex items-center gap-1.5 text-[#142D40] hover:text-[#2A6E67] font-medium cursor-pointer"
+                  aria-label={`Replace images or edit ${item.title}`}
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                  <span>{isPair ? 'Replace Before/After' : 'Edit / Replace'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleDelete(item.id)}
+                  className="inline-flex items-center gap-1 text-red-700 hover:text-red-900 font-medium cursor-pointer"
+                  aria-label={`Delete ${item.title}`}
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Delete</span>
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    );
+  };
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <form
         onSubmit={handleAdd}
-        className="bg-white rounded-[2px] border border-[#E8E7E2] p-6 space-y-4"
+        className="bg-white rounded-[4px] border border-[#DCE6EB] p-6 space-y-4"
       >
-        <div className="pb-3 border-b border-[#E8E7E2]">
-          <h3 className="font-display font-medium text-base text-[#142B3B]">
-            Upload Clinic Photo or Consent-Approved Before/After Pair
+        <div className="pb-3 border-b border-[#DCE6EB]">
+          <h3 className="font-display font-semibold text-base text-[#142D40]">
+            Add Before & After Comparison or Hospital Facility Photo
           </h3>
-          <p className="text-xs text-[#68747B] mt-0.5">
-            Provide two distinct images and confirm written patient consent to activate an authentic
-            case in the interactive Before & After slider.
+          <p className="text-xs text-[#5B6D78] mt-0.5">
+            Upload two distinct Before & After photographs to add a new interactive slider case, or
+            use &ldquo;Replace Before/After&rdquo; on any existing card below to swap temporary demo
+            images.
           </p>
         </div>
 
         {error && (
-          <div className="p-3 rounded-[2px] bg-red-50 border border-red-200 text-xs text-red-700">
+          <div className="p-3 rounded-[3px] bg-red-50 border border-red-200 text-xs text-red-700">
             {error}
+          </div>
+        )}
+        {successMessage && (
+          <div className="p-3 rounded-[3px] bg-[#EAF5F3] border border-[#398C83]/30 text-xs text-[#2A6E67] flex items-center gap-2">
+            <Check className="w-4 h-4 shrink-0" />
+            <span>{successMessage}</span>
           </div>
         )}
 
@@ -731,8 +1079,8 @@ export function GalleryManager({ gallery, onSaved }: GalleryManagerProps) {
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g., Porcelain Crown Restoration"
-              className="w-full px-3 py-2 text-sm rounded-[2px] border border-[#E8E7E2]"
+              placeholder="e.g., Anterior Alignment & Shade Care"
+              className="w-full px-3 py-2 text-sm rounded-[3px] border border-[#DCE6EB]"
               required
             />
           </div>
@@ -742,7 +1090,7 @@ export function GalleryManager({ gallery, onSaved }: GalleryManagerProps) {
               type="text"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full px-3 py-2 text-sm rounded-[2px] border border-[#E8E7E2]"
+              className="w-full px-3 py-2 text-sm rounded-[3px] border border-[#DCE6EB]"
             />
           </div>
         </div>
@@ -758,9 +1106,9 @@ export function GalleryManager({ gallery, onSaved }: GalleryManagerProps) {
                 value={beforeImageUrl}
                 onChange={(e) => setBeforeImageUrl(e.target.value)}
                 placeholder="https://... or upload image"
-                className="flex-1 px-3 py-2 text-sm rounded-[2px] border border-[#E8E7E2]"
+                className="flex-1 px-3 py-2 text-sm rounded-[3px] border border-[#DCE6EB]"
               />
-              <label className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium bg-[#FAF9F6] border border-[#E8E7E2] hover:border-[#142B3B] rounded-[2px] cursor-pointer shrink-0">
+              <label className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium bg-[#FAFAF8] border border-[#DCE6EB] hover:border-[#142D40] rounded-[3px] cursor-pointer shrink-0">
                 <Upload className="w-3.5 h-3.5" />
                 <span>File</span>
                 <input
@@ -774,7 +1122,7 @@ export function GalleryManager({ gallery, onSaved }: GalleryManagerProps) {
           </div>
           <div>
             <label className="block text-xs font-medium text-[#525E65] mb-1">
-              After Image URL or Upload (optional for facility photo)
+              After Image URL or Upload (optional for single facility photo)
             </label>
             <div className="flex gap-2">
               <input
@@ -782,9 +1130,9 @@ export function GalleryManager({ gallery, onSaved }: GalleryManagerProps) {
                 value={afterImageUrl}
                 onChange={(e) => setAfterImageUrl(e.target.value)}
                 placeholder="https://... or upload after image"
-                className="flex-1 px-3 py-2 text-sm rounded-[2px] border border-[#E8E7E2]"
+                className="flex-1 px-3 py-2 text-sm rounded-[3px] border border-[#DCE6EB]"
               />
-              <label className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium bg-[#FAF9F6] border border-[#E8E7E2] hover:border-[#142B3B] rounded-[2px] cursor-pointer shrink-0">
+              <label className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium bg-[#FAFAF8] border border-[#DCE6EB] hover:border-[#142D40] rounded-[3px] cursor-pointer shrink-0">
                 <Upload className="w-3.5 h-3.5" />
                 <span>File</span>
                 <input
@@ -805,74 +1153,84 @@ export function GalleryManager({ gallery, onSaved }: GalleryManagerProps) {
             value={caption}
             onChange={(e) => setCaption(e.target.value)}
             placeholder="Brief factual clinical description..."
-            className="w-full px-3 py-2 text-sm rounded-[2px] border border-[#E8E7E2]"
+            className="w-full px-3 py-2 text-sm rounded-[3px] border border-[#DCE6EB]"
           />
         </div>
 
-        <label className="flex items-center gap-2 text-xs text-[#142B3B] cursor-pointer">
-          <input
-            type="checkbox"
-            checked={consentVerified}
-            onChange={(e) => setConsentVerified(e.target.checked)}
-          />
-          <span>
-            I confirm these photographs are authentic clinic images with documented patient consent.
-          </span>
-        </label>
+        <div className="flex flex-wrap gap-5">
+          <label className="flex items-center gap-2 text-xs text-[#142D40] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={consentVerified}
+              onChange={(e) => {
+                const checked = e.target.checked;
+                setConsentVerified(checked);
+                if (checked) setIsIllustrative(false);
+              }}
+            />
+            <span>
+              I confirm these photographs are authentic clinic images with documented patient
+              consent.
+            </span>
+          </label>
+          <label className="flex items-center gap-2 text-xs text-[#5B6D78] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={isIllustrative}
+              onChange={(e) => {
+                const checked = e.target.checked;
+                setIsIllustrative(checked);
+                if (checked) setConsentVerified(false);
+              }}
+            />
+            <span>Mark as illustrative demo / reference content</span>
+          </label>
+        </div>
 
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-medium text-white bg-[#142B3B] hover:bg-[#1E3A4E] disabled:opacity-60 rounded-[2px] cursor-pointer"
+          className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-medium text-white bg-[#142D40] hover:bg-[#1E4058] disabled:opacity-60 rounded-[3px] cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>{submitting ? 'Adding...' : 'Add to Hospital Gallery'}</span>
         </button>
       </form>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {gallery.map((item) => (
-          <div
-            key={item.id}
-            className="bg-white rounded-[2px] border border-[#E8E7E2] overflow-hidden flex flex-col"
-          >
-            <div className="aspect-[16/10] bg-[#FAF9F6]">
-              <ClinicImage
-                src={item.beforeImageUrl}
-                alt={item.title}
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="p-4 flex-1 flex flex-col justify-between">
-              <div>
-                <p className="text-[11px] uppercase tracking-[0.12em] text-[#35726A] font-medium">
-                  {item.category}
-                </p>
-                <h4 className="font-display font-medium text-sm text-[#142B3B] mt-1">
-                  {item.title}
-                </h4>
-                <p className="text-xs text-[#68747B] mt-1 line-clamp-2">{item.caption}</p>
-              </div>
-              <div className="mt-4 pt-3 border-t border-[#E8E7E2] flex items-center justify-between text-xs">
-                <span className="text-[#68747B]">
-                  {item.beforeImageUrl !== item.afterImageUrl
-                    ? 'Before / After Pair'
-                    : 'Facility Photo'}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => void handleDelete(item.id)}
-                  className="inline-flex items-center gap-1 text-red-700 hover:text-red-900 font-medium cursor-pointer"
-                  aria-label={`Delete ${item.title}`}
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>Delete</span>
-                </button>
-              </div>
-            </div>
+      {/* Before & After Comparison Pairs Section */}
+      <div className="space-y-3">
+        <div className="flex items-baseline justify-between gap-3">
+          <div>
+            <h4 className="font-display font-semibold text-sm text-[#142D40]">
+              Before & After Comparison Cases ({comparisonItems.length})
+            </h4>
+            <p className="text-xs text-[#5B6D78]">
+              Click &ldquo;Replace Before/After&rdquo; on any item to replace either or both demo
+              images with consent-verified photographs.
+            </p>
           </div>
-        ))}
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {comparisonItems.map(renderGalleryCard)}
+        </div>
       </div>
+
+      {/* Hospital Environment Photos Section */}
+      {facilityItems.length > 0 && (
+        <div className="space-y-3">
+          <div>
+            <h4 className="font-display font-semibold text-sm text-[#142D40]">
+              Hospital Environment Photographs ({facilityItems.length})
+            </h4>
+            <p className="text-xs text-[#5B6D78]">
+              Displayed in the horizontal Hospital Environment gallery rail.
+            </p>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {facilityItems.map(renderGalleryCard)}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

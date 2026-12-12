@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface ClinicImageProps {
   src?: string;
@@ -16,6 +16,10 @@ export function ClinicImage({
   loading = 'lazy',
 }: ClinicImageProps) {
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
 
   if (!src || failed) {
     return (

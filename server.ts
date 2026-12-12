@@ -27,6 +27,7 @@ import {
   updateCampaignById,
   updateDoctorProfile,
   updateEnquiryStatus,
+  updateGalleryItemById,
   updatePrimarySettings,
   updateTestimonialById,
   updateTreatmentById,
@@ -553,6 +554,53 @@ async function startServer() {
     } catch (error: unknown) {
       console.error('POST /api/admin/gallery failed:', error);
       res.status(500).json({ error: 'Unable to save gallery item.' });
+    }
+  });
+
+  app.put('/api/admin/gallery/:id', requireAdmin, async (req, res) => {
+    try {
+      const id = Number(req.params['id']);
+      if (!Number.isInteger(id) || id <= 0) {
+        res.status(400).json({ error: 'Invalid gallery item ID.' });
+        return;
+      }
+
+      const title = String(req.body?.title || '').trim();
+      const category = String(req.body?.category || 'Before & After Comparison').trim();
+      const caption = String(req.body?.caption || '').trim();
+      const beforeImageUrl = String(req.body?.beforeImageUrl || '').trim();
+      const afterImageUrl = String(req.body?.afterImageUrl || '').trim();
+      const consentVerified = Boolean(req.body?.consentVerified);
+      const isIllustrative = Boolean(req.body?.isIllustrative);
+
+      if (!title || !beforeImageUrl || !afterImageUrl) {
+        res
+          .status(400)
+          .json({ error: 'Title, before/primary image, and after image are required.' });
+        return;
+      }
+      if (!isValidSafeUrl(beforeImageUrl) || !isValidSafeUrl(afterImageUrl)) {
+        res.status(400).json({ error: 'Invalid image URL or unsupported file format.' });
+        return;
+      }
+
+      const updated = await updateGalleryItemById(id, {
+        title,
+        category,
+        caption,
+        beforeImageUrl,
+        afterImageUrl,
+        consentVerified,
+        isIllustrative,
+      });
+      if (!updated) {
+        res.status(404).json({ error: 'Gallery item not found.' });
+        return;
+      }
+      res.json({ item: updated });
+    } catch (error: unknown) {
+      console.error('PUT /api/admin/gallery/:id failed:', error);
+      res.status(500).json({ error: 'Unable to update gallery item.' });
     }
   });
 
