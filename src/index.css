@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-midnight-950: #0E1F2B;
+  --color-midnight-900: #142B3B;
+  --color-midnight-800: #1E3A4E;
+  --color-ivory-50: #FAF9F6;
+  --color-ivory-100: #F3F1EC;
+  --color-teal-700: #35726A;
+  --color-teal-600: #438C83;
+  --color-teal-50: #F1F7F6;
+  --color-slate-warm: #68747B;
+  --color-slate-deep: #4A555C;
+  --color-border-warm: #E8E7E2;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: #142B3B;
+    background-color: #FFFFFF;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+
+  button, a, input, select, textarea {
+    outline-color: #438C83;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.editorial-kicker {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: #35726A;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

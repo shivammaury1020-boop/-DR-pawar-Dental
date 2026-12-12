@@ -1,0 +1,6 @@
+{
+  "name": "Dr Pawar Dental Hospital",
+  "description": "Multispeciality dental hospital in Old Kondli, Mayur Vihar Phase 3, Delhi offering personalised dental care, online appointment booking, and hospital administration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
