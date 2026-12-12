@@ -41,7 +41,6 @@ import {
   validateEnquiryInput,
   type AppointmentStatus,
 } from './src/shared/validation.ts';
-import { INITIAL_BLOG_POSTS, INITIAL_TREATMENTS } from './src/shared/seedData.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -67,27 +66,10 @@ async function startServer() {
     );
   });
 
-  // SEO: dynamic XML sitemap (includes homepage, blog, all active treatments, and published blog articles)
-  app.get('/sitemap.xml', async (_req, res) => {
+  // SEO: dynamic XML sitemap
+  app.get('/sitemap.xml', (_req, res) => {
     const baseUrl = (process.env['APP_URL'] || 'http://localhost:3000').replace(/\/$/, '');
-    let treatmentSlugs = INITIAL_TREATMENTS.map((t) => t.slug);
-    let blogSlugs = INITIAL_BLOG_POSTS.map((p) => p.slug);
-    try {
-      const data = await getPublicSiteData();
-      if (data.treatments.length > 0) {
-        treatmentSlugs = data.treatments.map((t) => t.slug);
-      }
-      blogSlugs = data.blogPosts.map((p) => p.slug);
-    } catch {
-      // Fallback to default slugs if DB is temporarily unavailable
-    }
-
-    const staticUrls = ['/', '/blog', '/privacy-policy', '/terms-and-conditions'];
-    const urls = [
-      ...staticUrls,
-      ...treatmentSlugs.map((s) => `/treatments/${s}`),
-      ...blogSlugs.map((s) => `/blog/${s}`),
-    ];
+    const urls = ['/', '/privacy-policy', '/terms-and-conditions'];
     const lastMod = new Date().toISOString().split('T')[0];
 
     const xml = [
@@ -96,7 +78,7 @@ async function startServer() {
       ...urls.map(
         (u) =>
           `  <url><loc>${baseUrl}${u}</loc><lastmod>${lastMod}</lastmod><changefreq>${
-            u === '/' || u === '/blog' ? 'weekly' : 'monthly'
+            u === '/' ? 'weekly' : 'monthly'
           }</changefreq></url>`,
       ),
       '</urlset>',

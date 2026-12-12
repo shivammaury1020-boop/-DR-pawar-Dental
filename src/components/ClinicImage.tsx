@@ -20,14 +20,14 @@ export function ClinicImage({
   if (!src || failed) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-[#FAF9F6] text-[#142B3B] p-8 text-center border border-[#E8E7E2] ${className}`}
+        className={`flex flex-col items-center justify-center bg-[#EAF2F5] text-[#142D40] p-8 text-center border border-[#DCE6EB] ${className}`}
         role="img"
         aria-label={alt}
       >
-        <span className="text-[11px] uppercase tracking-[0.18em] text-[#35726A] font-medium">
+        <span className="text-[11px] uppercase tracking-[0.18em] text-[#2A6E67] font-semibold">
           Dr Pawar Dental Hospital
         </span>
-        <span className="mt-2 font-display text-sm font-normal text-[#68747B] max-w-[26ch]">
+        <span className="mt-2 font-display text-sm font-normal text-[#5B6D78] max-w-[26ch]">
           {fallbackTitle || alt}
         </span>
       </div>

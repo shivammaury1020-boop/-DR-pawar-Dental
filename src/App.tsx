@@ -1,19 +1,16 @@
 import { useEffect, useState } from 'react';
-import { BrowserRouter, Outlet, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { SiteDataProvider } from './context/SiteDataContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { WhatsAppWidget } from './components/WhatsAppWidget';
 import { HomePage } from './pages/HomePage';
-import { TreatmentDetailPage } from './pages/TreatmentDetailPage';
-import { BlogPage } from './pages/BlogPage';
-import { BlogPostPage } from './pages/BlogPostPage';
 import { LegalPage } from './pages/LegalPage';
 import { AdminPage } from './pages/AdminPage';
 
 function PublicLayout() {
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#142B3B]">
+    <div className="min-h-screen flex flex-col bg-white text-[#34434D]">
       <Navbar />
       <div className="flex-1">
         <Outlet />
@@ -55,14 +52,11 @@ export default function App() {
         <Routes>
           <Route element={<PublicLayout />}>
             <Route path="/" element={<HomePage />} />
-            <Route path="/treatments/:slug" element={<TreatmentDetailPage />} />
-            <Route path="/blog" element={<BlogPage />} />
-            <Route path="/blog/:slug" element={<BlogPostPage />} />
             <Route path="/privacy-policy" element={<LegalPage mode="privacy" />} />
             <Route path="/terms-and-conditions" element={<LegalPage mode="terms" />} />
           </Route>
           <Route path="/admin" element={<AdminPage />} />
-          <Route path="*" element={<PublicLayout />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
     </SiteDataProvider>

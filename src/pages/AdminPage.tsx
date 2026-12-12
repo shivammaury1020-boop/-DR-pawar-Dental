@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
   ArrowLeft,
-  BookOpen,
   Calendar,
   Download,
   Image,
@@ -25,7 +24,6 @@ import { auth, authFetch, logOut, signInWithGoogle } from '../lib/firebase';
 import { useSiteData } from '../context/SiteDataContext';
 import type {
   AppointmentRecord,
-  BlogPostItem,
   CampaignItem,
   DoctorProfile,
   EnquiryRecord,
@@ -47,7 +45,6 @@ import {
   TreatmentsEditor,
 } from '../components/admin/AdminCmsPanels';
 import {
-  BlogManager,
   CampaignsManager,
   TestimonialsManager,
 } from '../components/admin/AdminGrowthPanels';
@@ -60,7 +57,6 @@ type AdminTab =
   | 'gallery'
   | 'testimonials'
   | 'campaigns'
-  | 'blog'
   | 'settings';
 
 interface AdminOverviewData {
@@ -83,7 +79,6 @@ interface AdminOverviewData {
   gallery: GalleryItem[];
   testimonials: TestimonialItem[];
   campaigns: CampaignItem[];
-  blogPosts: BlogPostItem[];
   settings: SiteSettings | null;
   adminUser: {
     email: string;
@@ -363,7 +358,6 @@ export function AdminPage() {
     { id: 'gallery', label: 'Gallery Manager', icon: Image },
     { id: 'testimonials', label: 'Testimonials', icon: MessageSquareQuote },
     { id: 'campaigns', label: 'Campaigns', icon: Megaphone },
-    { id: 'blog', label: 'Blog & Education', icon: BookOpen },
     { id: 'settings', label: 'Clinic Info & Schedule', icon: Settings },
   ];
 
@@ -776,9 +770,6 @@ export function AdminPage() {
           )}
           {activeTab === 'campaigns' && overview && (
             <CampaignsManager campaigns={overview.campaigns} onSaved={handleCmsSaved} />
-          )}
-          {activeTab === 'blog' && overview && (
-            <BlogManager posts={overview.blogPosts} onSaved={handleCmsSaved} />
           )}
           {activeTab === 'settings' && overview?.settings && (
             <SettingsEditor settings={overview.settings} onSaved={handleCmsSaved} />

@@ -149,7 +149,7 @@ function HospitalMapInner({
     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(searchQuery)}`;
 
   return (
-    <div className="relative w-full h-[380px] sm:h-[430px] rounded-[2px] overflow-hidden border border-[#E8E7E2] bg-[#FAF9F6]">
+    <div className="relative w-full h-[380px] sm:h-[430px] rounded-[4px] overflow-hidden border border-[#DCE6EB] bg-[#EAF2F5]">
       <GoogleMap
         mapId="DEMO_MAP_ID"
         defaultCenter={DELHI_INITIAL_CENTER}
@@ -167,24 +167,24 @@ function HospitalMapInner({
               title={resolvedPlace.displayName}
             >
               <Pin
-                background="#438C83"
-                borderColor="#142B3B"
+                background="#398C83"
+                borderColor="#142D40"
                 glyphColor="#FFFFFF"
                 scale={1.12}
               />
             </AdvancedMarker>
             {infoOpen && marker && (
               <InfoWindow anchor={marker} maxWidth={260} onCloseClick={handleCloseInfo}>
-                <div className="p-1 text-[#142B3B]">
+                <div className="p-1 text-[#142D40]">
                   <p className="font-display font-semibold text-sm">{resolvedPlace.displayName}</p>
-                  <p className="text-xs text-[#525E65] mt-1 leading-relaxed">
+                  <p className="text-xs text-[#34434D] mt-1 leading-relaxed">
                     {resolvedPlace.formattedAddress}
                   </p>
                   <a
                     href={directionsHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#35726A] hover:text-[#142B3B] mt-2"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2A6E67] hover:text-[#142D40] mt-2"
                   >
                     <Navigation className="w-3.5 h-3.5" />
                     <span>Open in Google Maps</span>
@@ -197,7 +197,7 @@ function HospitalMapInner({
       </GoogleMap>
 
       {!lookupDone && (
-        <div className="absolute bottom-3 left-3 bg-white/95 border border-[#E8E7E2] rounded-[2px] px-3 py-1.5 text-xs text-[#525E65]">
+        <div className="absolute bottom-3 left-3 bg-white/95 border border-[#DCE6EB] rounded-[3px] px-3 py-1.5 text-xs text-[#34434D]">
           Locating hospital on Google Maps...
         </div>
       )}
@@ -217,19 +217,19 @@ function MapFallbackCard({
     )}`;
 
   return (
-    <div className="w-full h-[380px] sm:h-[430px] rounded-[2px] border border-[#E8E7E2] bg-[#FAF9F6] flex flex-col items-center justify-center p-8 text-center">
-      <div className="w-11 h-11 rounded-[2px] bg-[#142B3B] text-white flex items-center justify-center mb-4">
+    <div className="w-full h-[380px] sm:h-[430px] rounded-[4px] border border-[#DCE6EB] bg-[#FAFAF8] flex flex-col items-center justify-center p-8 text-center">
+      <div className="w-11 h-11 rounded-[3px] bg-[#142D40] text-white flex items-center justify-center mb-4">
         <MapPin className="w-5 h-5" strokeWidth={1.6} />
       </div>
-      <h3 className="font-display font-medium text-lg text-[#142B3B]">{businessName}</h3>
-      <p className="text-sm text-[#68747B] mt-1.5 max-w-sm leading-relaxed">{fullAddress}</p>
+      <h3 className="font-display font-semibold text-lg text-[#142D40]">{businessName}</h3>
+      <p className="text-sm text-[#5B6D78] mt-1.5 max-w-sm leading-relaxed">{fullAddress}</p>
       <a
         href={searchUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 text-[13px] font-medium text-white bg-[#142B3B] hover:bg-[#1E3A4E] rounded-[2px] transition-colors"
+        className="medical-btn-primary mt-6 inline-flex items-center gap-2 px-5 py-2.5 text-[13px] font-medium text-white bg-[#142D40] hover:bg-[#1D3E57] rounded-[3px]"
       >
-        <Navigation className="w-4 h-4 text-[#88C2BA]" strokeWidth={1.6} />
+        <Navigation className="w-4 h-4 text-[#85C4BC]" strokeWidth={1.6} />
         <span>Open Hospital Location in Google Maps</span>
         <ExternalLink className="w-3.5 h-3.5" />
       </a>

@@ -54,12 +54,17 @@ export interface SeedBlogPost {
 }
 
 export const CLINIC_IMAGES = {
-  hero: '/src/assets/images/hero_dental_clinic_1797011120780.jpg',
-  about: '/src/assets/images/about_hospital_interior_1797011123243.jpg',
-  doctor: '/src/assets/images/doctor_tarun_pawar_1797011121224.jpg',
-  implants: '/src/assets/images/treatment_implants_care_1797011124715.jpg',
-  aligners: '/src/assets/images/treatment_aligners_smile_1797011122990.jpg',
-  operatory: '/src/assets/images/treatment_modern_operatory_1797011124794.jpg',
+  hero: '/src/assets/images/medical_hero_operatory_1797078712108.jpg',
+  about: '/src/assets/images/medical_reception_lounge_1797078712178.jpg',
+  consultation: '/src/assets/images/medical_consultation_suite_1797078712008.jpg',
+  sterilisation: '/src/assets/images/medical_equipment_sterilisation_1797078714525.jpg',
+  examination: '/src/assets/images/medical_clinical_examination_1797078713313.jpg',
+  architecture: '/src/assets/images/medical_interior_architecture_1797078712587.jpg',
+  // Legacy keys mapped to authentic clinical scenes for backward compatibility
+  doctor: '',
+  implants: '/src/assets/images/medical_consultation_suite_1797078712008.jpg',
+  aligners: '/src/assets/images/medical_clinical_examination_1797078713313.jpg',
+  operatory: '/src/assets/images/medical_equipment_sterilisation_1797078714525.jpg',
 } as const;
 
 export const INITIAL_CLINIC_STATS: ClinicStat[] = [
@@ -1055,55 +1060,77 @@ export const INITIAL_DOCTOR = {
   experience: 'Clinical experience details to be verified with doctor',
   registrationNote: 'State Dental Council Registration — Pending Client Confirmation',
   bio: 'Dr. Tarun Pawar oversees patient consultations, conservative diagnosis, and personalised dental treatment planning at Dr Pawar Dental Hospital in Mayur Vihar Phase 3, Delhi. Verified academic degrees, clinical specialisations, and registration details can be updated directly from the hospital administration dashboard.',
-  portraitUrl: CLINIC_IMAGES.doctor,
+  portraitUrl: '',
   verificationNote:
-    'Profile credentials, qualifications, and registration details are editable placeholders ready for confirmation by Dr. Tarun Pawar via the Admin Dashboard.',
+    'Profile credentials, official doctor photograph, and registration details are editable placeholders ready for confirmation by Dr. Tarun Pawar via the Admin Dashboard.',
 };
 
 export const INITIAL_GALLERY_ITEMS = [
   {
-    title: 'Modern Clinical Operatory Suite',
-    category: 'Hospital Facility',
+    title: 'Daylight Clinical Operatory Suite',
+    category: 'Treatment Room',
     caption:
-      'Bright, ergonomically designed treatment suite with natural daylight and dedicated patient comfort layout.',
+      'Illustrative medical reference view of a naturally lit dental treatment suite with ergonomic patient seating and uncluttered clinical ergonomics. Original hospital photographs can be uploaded anytime in Staff Admin.',
     beforeImageUrl: CLINIC_IMAGES.hero,
     afterImageUrl: CLINIC_IMAGES.hero,
-    consentVerified: true,
-    isIllustrative: false,
+    consentVerified: false,
+    isIllustrative: true,
     displayOrder: 1,
   },
   {
-    title: 'Patient Reception & Consultation Lounge',
-    category: 'Hospital Facility',
+    title: 'Reception Desk & Patient Waiting Lounge',
+    category: 'Hospital Reception',
     caption:
-      'Calm, uncluttered reception area designed to help patients and families feel comfortable prior to consultations.',
+      'Illustrative medical reference view of a calm reception and patient lounge designed to welcome individuals and families without clinical stress.',
     beforeImageUrl: CLINIC_IMAGES.about,
     afterImageUrl: CLINIC_IMAGES.about,
-    consentVerified: true,
-    isIllustrative: false,
+    consentVerified: false,
+    isIllustrative: true,
     displayOrder: 2,
   },
   {
-    title: 'Digital Diagnostic & Treatment Planning Station',
-    category: 'Clinical Infrastructure',
+    title: 'Digital Radiograph & Consultation Suite',
+    category: 'Consultation',
     caption:
-      'Visual treatment planning station enabling clear explanation of dental findings and options before care begins.',
-    beforeImageUrl: CLINIC_IMAGES.implants,
-    afterImageUrl: CLINIC_IMAGES.implants,
-    consentVerified: true,
-    isIllustrative: false,
+      'Illustrative medical reference view showing visual radiograph review during an unhurried clinician-patient treatment discussion.',
+    beforeImageUrl: CLINIC_IMAGES.consultation,
+    afterImageUrl: CLINIC_IMAGES.consultation,
+    consentVerified: false,
+    isIllustrative: true,
     displayOrder: 3,
   },
   {
-    title: 'Sterilised Diagnostic Instrumentation & Imaging',
-    category: 'Hygiene & Sterilisation',
+    title: 'Autoclave & Sterile Instrument Bay',
+    category: 'Sterilisation & Hygiene',
     caption:
-      'Structured instrument preparation and digital radiographic review supporting careful clinical hygiene workflows.',
-    beforeImageUrl: CLINIC_IMAGES.operatory,
-    afterImageUrl: CLINIC_IMAGES.operatory,
-    consentVerified: true,
-    isIllustrative: false,
+      'Illustrative medical reference view highlighting structured autoclave sterilisation cycles and sealed stainless steel clinical instrumentation.',
+    beforeImageUrl: CLINIC_IMAGES.sterilisation,
+    afterImageUrl: CLINIC_IMAGES.sterilisation,
+    consentVerified: false,
+    isIllustrative: true,
     displayOrder: 4,
+  },
+  {
+    title: 'Precision Chairside Dental Examination',
+    category: 'Clinical Care',
+    caption:
+      'Illustrative medical reference view depicting calm, detail-focused chairside examination with clinical lighting and protective protocols.',
+    beforeImageUrl: CLINIC_IMAGES.examination,
+    afterImageUrl: CLINIC_IMAGES.examination,
+    consentVerified: false,
+    isIllustrative: true,
+    displayOrder: 5,
+  },
+  {
+    title: 'Frosted-Glass Clinical Corridor',
+    category: 'Hospital Architecture',
+    caption:
+      'Illustrative medical reference view of private frosted-glass treatment suites and quiet clinical circulation spaces.',
+    beforeImageUrl: CLINIC_IMAGES.architecture,
+    afterImageUrl: CLINIC_IMAGES.architecture,
+    consentVerified: false,
+    isIllustrative: true,
+    displayOrder: 6,
   },
 ];
 

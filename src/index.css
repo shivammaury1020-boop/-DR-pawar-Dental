@@ -2,38 +2,45 @@
 
 @theme {
   --font-display: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-midnight-950: #0E1F2B;
-  --color-midnight-900: #142B3B;
-  --color-midnight-800: #1E3A4E;
-  --color-ivory-50: #FAF9F6;
-  --color-ivory-100: #F3F1EC;
-  --color-teal-700: #35726A;
-  --color-teal-600: #438C83;
-  --color-teal-50: #F1F7F6;
-  --color-slate-warm: #68747B;
-  --color-slate-deep: #4A555C;
-  --color-border-warm: #E8E7E2;
+  --color-navy-950: #0D202F;
+  --color-navy-900: #142D40;
+  --color-navy-800: #1D3E57;
+  --color-medical-teal: #398C83;
+  --color-medical-teal-dark: #2A6E67;
+  --color-medical-teal-light: #85C4BC;
+  --color-medical-blue: #EAF2F5;
+  --color-medical-blue-soft: #F3F8FA;
+  --color-warm-white: #FAFAF8;
+  --color-ink-body: #34434D;
+  --color-ink-muted: #5B6D78;
+  --color-border-medical: #DCE6EB;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    color: #142B3B;
+    color: #34434D;
     background-color: #FFFFFF;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
+    color: #142D40;
     text-wrap: balance;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.022em;
   }
 
   button, a, input, select, textarea {
-    outline-color: #438C83;
+    outline-color: #398C83;
   }
 }
 
@@ -47,8 +54,32 @@
   line-height: 1.4;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  font-weight: 500;
-  color: #35726A;
+  font-weight: 600;
+  color: #2A6E67;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.medical-btn-primary {
+  transition:
+    background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.medical-btn-primary:hover {
+  box-shadow: 0 10px 24px -12px rgba(20, 45, 64, 0.45);
+}
+
+.medical-btn-primary:active {
+  transform: scale(0.985);
 }
 
 @media (prefers-reduced-motion: reduce) {
